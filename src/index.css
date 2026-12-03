@@ -177,6 +177,11 @@ button { cursor: pointer; }
   padding: 4px 0;
 }
 
+.passage-view {
+  max-height: min(40vh, 20rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
 .en-line {
   margin: 8px 0 4px;
   font-size: 1.7rem;

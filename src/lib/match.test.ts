@@ -147,6 +147,26 @@ assert.deepEqual(
 assert.equal(passagesFor("english", "intermediate").length, 20);
 assert.equal(passagesFor("wubi", "beginner").length, 20);
 
+const wholePiece = new Set(["乌鸦喝水", "诗经·关雎", "诫子书·静以修身"]);
+function counted(passage: ReturnType<typeof passagesFor>[number]) {
+  if (passage.kind === "en") return (passage.text.match(/[A-Za-z]/g) ?? []).length;
+  return passage.tokens.filter((token) => /[\u3400-\u9fff]/.test(token.ch)).length;
+}
+for (const mode of ["english", "wubi", "pinyin"] as const) {
+  for (const difficulty of ["intermediate", "advanced"] as const) {
+    for (const passage of passagesFor(mode, difficulty)) {
+      if (wholePiece.has(passage.title)) continue;
+      assert.ok(counted(passage) >= 100, `${passage.title} ${counted(passage)}`);
+    }
+  }
+}
+const crow = passagesFor("pinyin", "intermediate").find((item) => item.title === "乌鸦喝水");
+const dove = passagesFor("pinyin", "advanced").find((item) => item.title === "诗经·关雎");
+const letter = passagesFor("pinyin", "advanced").find((item) => item.title === "诫子书·静以修身");
+assert.equal(crow?.kind === "zh" && crow.tokens.at(-2)?.ch, "了");
+assert.equal(dove?.kind === "zh" && dove.tokens.at(-2)?.ch, "之");
+assert.equal(letter?.kind === "zh" && letter.tokens.at(-2)?.ch, "及");
+
 const lunyu = passagesFor("pinyin", "advanced").find((item) => item.title === "论语·学而");
 if (!lunyu) throw new Error("missing lunyu");
 const lunyuTokens = toTokens(lunyu, "pinyin");

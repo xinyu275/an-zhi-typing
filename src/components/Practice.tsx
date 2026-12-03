@@ -171,8 +171,19 @@ function Session({
     return () => window.clearTimeout(id);
   }, [badTick]);
 
+  const viewRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    document.getElementById("caret")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const view = viewRef.current;
+    const caret = view?.querySelector("#caret");
+    if (!view || !(caret instanceof HTMLElement)) return;
+    const caretRect = caret.getBoundingClientRect();
+    const viewRect = view.getBoundingClientRect();
+    if (caretRect.top < viewRect.top) {
+      view.scrollTop -= viewRect.top - caretRect.top;
+    } else if (caretRect.bottom > viewRect.bottom) {
+      view.scrollTop += caretRect.bottom - viewRect.bottom;
+    }
   }, [index]);
 
   function markStart() {
@@ -309,6 +320,7 @@ function Session({
           ) : null}
         </div>
 
+        <div className="passage-view" ref={viewRef}>
         {passage.kind === "en" ? (
           <p className="en-line" lang="en" aria-label="练习文本">
             {tokens.map((token, i) => {
@@ -343,6 +355,7 @@ function Session({
             })}
           </div>
         )}
+        </div>
 
         <div className="live">
           <label htmlFor="catcher">{inputLabel}</label>
