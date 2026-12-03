@@ -156,7 +156,11 @@ for (const mode of ["english", "wubi", "pinyin"] as const) {
   for (const difficulty of ["intermediate", "advanced"] as const) {
     for (const passage of passagesFor(mode, difficulty)) {
       if (wholePiece.has(passage.title)) continue;
-      assert.ok(counted(passage) >= 100, `${passage.title} ${counted(passage)}`);
+      if (mode === "english") {
+        assert.equal(passage.kind, "en");
+        assert.ok([...passage.text].length >= 300, `${passage.title} ${passage.text.length}`);
+      }
+      assert.ok(counted(passage) >= (mode === "english" ? 300 : 100), `${passage.title} ${counted(passage)}`);
     }
   }
 }
