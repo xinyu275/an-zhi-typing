@@ -122,32 +122,40 @@ const advancedTokens = toTokens(advanced, "wubi");
 const firstCode = advancedTokens.find((token) => token.code);
 assert.ok(firstCode?.code && firstCode.code.length >= 3);
 
+for (const mode of ["english", "wubi", "pinyin"] as const) {
+  for (const difficulty of ["beginner", "intermediate", "advanced"] as const) {
+    assert.equal(passagesFor(mode, difficulty).length, 20, `${mode} ${difficulty}`);
+  }
+}
 const midTitles = passagesFor("pinyin", "intermediate").map((item) => item.title);
-assert.deepEqual(midTitles, ["乌鸦喝水", "司马光", "守株待兔"]);
+for (const title of ["乌鸦喝水", "司马光", "守株待兔"]) {
+  assert.ok(midTitles.includes(title), title);
+}
 assert.deepEqual(
   passagesFor("wubi", "intermediate").map((item) => item.title),
   midTitles,
 );
 const advTitles = passagesFor("pinyin", "advanced").map((item) => item.title);
-assert.deepEqual(advTitles, ["三字经", "百家姓", "论语·学而"]);
+assert.ok(advTitles.some((title) => title.startsWith("三字经")));
+assert.ok(advTitles.some((title) => title.startsWith("百家姓")));
+assert.ok(advTitles.some((title) => title.startsWith("论语")));
+assert.ok(advTitles.some((title) => title.startsWith("弟子规")));
 assert.deepEqual(
   passagesFor("wubi", "advanced").map((item) => item.title),
   advTitles,
 );
-assert.deepEqual(passagesFor("english", "intermediate").map((item) => item.title), [
-  "小鸟唱歌",
-  "我的小猫",
-  "去学校",
-]);
+assert.equal(passagesFor("english", "intermediate").length, 20);
+assert.equal(passagesFor("wubi", "beginner").length, 20);
 
-const lunyu = passagesFor("pinyin", "advanced").find((item) => item.id === "zh-a-3");
+const lunyu = passagesFor("pinyin", "advanced").find((item) => item.title === "论语·学而");
 if (!lunyu) throw new Error("missing lunyu");
 const lunyuTokens = toTokens(lunyu, "pinyin");
 assert.equal(lunyuTokens.find((token) => token.display === "说")?.code, "yue");
 assert.equal(lunyuTokens.find((token) => token.display === "乐")?.code, "le");
-const san = passagesFor("pinyin", "advanced").find((item) => item.id === "zh-a-1");
+const san = passagesFor("pinyin", "advanced").find((item) => item.title === "三字经·人之初");
 if (!san) throw new Error("missing sanzijing");
 assert.equal(toTokens(san, "pinyin").find((token) => token.display === "处")?.hint, "chǔ");
+assert.equal(toTokens(advanced, "wubi")[0].display, "人");
 assert.equal(toTokens(advanced, "wubi")[0].code, dictByChar["人"].full);
 
 assert.equal(formatClock(400), "0:00.4");

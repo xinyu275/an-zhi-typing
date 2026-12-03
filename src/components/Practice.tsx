@@ -7,35 +7,22 @@ import {
   countChars,
   formatClock,
   passagesFor,
-  remark,
   speedOf,
   speedUnit,
   toTokens,
   type PracticePassage,
 } from "../lib/passage";
 
-const MODES: { id: Mode; label: string; note: string }[] = [
-  {
-    id: "english",
-    label: "英文打字",
-    note: "照着英文打，大小写和标点都要一致。",
-  },
-  {
-    id: "wubi",
-    label: "五笔打字",
-    note: "看汉字，打字下面的五笔 86 码。初级是一级简码，中级是日常简码，高级是全码。",
-  },
-  {
-    id: "pinyin",
-    label: "中文打字",
-    note: "看汉字，打拼音。声调可打可不打；输入法上屏出这个字也算对。",
-  },
+const MODES: { id: Mode; label: string }[] = [
+  { id: "english", label: "英文" },
+  { id: "wubi", label: "五笔" },
+  { id: "pinyin", label: "中文" },
 ];
 
-const DIFFS: { id: Difficulty; label: string; note: string }[] = [
-  { id: "beginner", label: "初级", note: "短词和单字，先把手指放稳。" },
-  { id: "intermediate", label: "中级", note: "小学课文。英文是简单的句子。" },
-  { id: "advanced", label: "高级", note: "古文短章。英文是更长的一段，五笔打全码。" },
+const DIFFS: { id: Difficulty; label: string }[] = [
+  { id: "beginner", label: "初级" },
+  { id: "intermediate", label: "中级" },
+  { id: "advanced", label: "高级" },
 ];
 
 export function Practice() {
@@ -69,9 +56,6 @@ export function Practice() {
     setPassageId(following.id);
   }
 
-  const modeCopy = MODES.find((item) => item.id === mode) ?? MODES[0];
-  const diffCopy = DIFFS.find((item) => item.id === difficulty) ?? DIFFS[0];
-
   return (
     <div className="practice">
       <div className="switch-row">
@@ -104,10 +88,6 @@ export function Practice() {
           ))}
         </div>
       </div>
-      <p className="lede">
-        {modeCopy.note}
-        {diffCopy.note}
-      </p>
 
       <label className="passage-pick">
         篇幅
@@ -439,33 +419,16 @@ function Session({
           </div>
         </dl>
 
-        {finished ? (
-          <div className="results" role="status">
-            <p className="results-kicker">这段打完了</p>
-            <p className="results-acc">
-              {accuracy}
-              <small>% 准确</small>
-            </p>
-            <p className="results-line">
-              用时 {formatClock(elapsed)} · {speed} {speedUnit(mode)} · 错 {errors} 下
-            </p>
-            <p className="results-note">{remark(accuracy)}</p>
-            <div className="actions">
-              <button type="button" className="btn primary" onClick={restart}>
-                再练一次
-              </button>
-              <button type="button" className="btn" onClick={onNext}>
-                下一段
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="actions">
-            <button type="button" className="btn" onClick={restart}>
-              重新开始
+        <div className="actions">
+          <button type="button" className="btn" onClick={restart}>
+            重新开始
+          </button>
+          {finished ? (
+            <button type="button" className="btn" onClick={onNext}>
+              下一段
             </button>
-          </div>
-        )}
+          ) : null}
+        </div>
       </div>
     </section>
   );

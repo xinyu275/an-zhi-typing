@@ -10,15 +10,7 @@ export function App() {
   return (
     <div className="app">
       <header className="top">
-        <div className="brand">
-          <span className="seal" aria-hidden="true">
-            安
-          </span>
-          <div>
-            <p className="brand-name">安指</p>
-            <p className="brand-tag">把字打准</p>
-          </div>
-        </div>
+        <p className="brand-name">安指</p>
         <nav className="top-nav" aria-label="页面">
           <button
             type="button"
@@ -34,7 +26,7 @@ export function App() {
             aria-current={view === "learn" ? "page" : undefined}
             onClick={() => setView("learn")}
           >
-            新手入门
+            入门
           </button>
         </nav>
       </header>
