@@ -34,8 +34,8 @@ const MODES: { id: Mode; label: string; note: string }[] = [
 
 const DIFFS: { id: Difficulty; label: string; note: string }[] = [
   { id: "beginner", label: "初级", note: "短词和单字，先把手指放稳。" },
-  { id: "intermediate", label: "中级", note: "完整的句子。" },
-  { id: "advanced", label: "高级", note: "更长的段落。英文含标点和大小写，五笔打全码。" },
+  { id: "intermediate", label: "中级", note: "小学课文。英文是简单的句子。" },
+  { id: "advanced", label: "高级", note: "古文短章。英文是更长的一段，五笔打全码。" },
 ];
 
 export function Practice() {
@@ -109,20 +109,21 @@ export function Practice() {
         {diffCopy.note}
       </p>
 
-      <div className="chips" role="tablist" aria-label="这一档的段落">
-        {list.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={item.id === passage.id}
-            className={item.id === passage.id ? "chip on" : "chip"}
-            onClick={() => choosePassage(item.id)}
-          >
-            {item.title}
-          </button>
-        ))}
-      </div>
+      <label className="passage-pick">
+        篇幅
+        <select
+          id="passage"
+          aria-label="篇幅"
+          value={passage.id}
+          onChange={(event) => choosePassage(event.target.value)}
+        >
+          {list.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.title}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <Session
         key={`${mode}:${passage.id}`}
