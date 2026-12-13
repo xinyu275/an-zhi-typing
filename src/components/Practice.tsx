@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { Difficulty } from "../types";
+import { easyMinutes, passagesForAudience, resolveDifficulty, type Audience } from "../lib/audience";
 import { consumeInput, matchedCount, type Mode } from "../lib/match";
 import {
   accuracyOf,
   codeNote,
   countChars,
   formatClock,
-  passagesFor,
   speedOf,
   speedUnit,
   toTokens,
@@ -25,25 +25,40 @@ const DIFFS: { id: Difficulty; label: string }[] = [
   { id: "advanced", label: "高级" },
 ];
 
-export function Practice() {
+export function Practice({ audience }: { audience: Audience }) {
   const [mode, setMode] = useState<Mode>("pinyin");
-  const [difficulty, setDifficulty] = useState<Difficulty>("beginner");
+  const [difficulty, setDifficulty] = useState<Difficulty>(() =>
+    resolveDifficulty(audience, "pinyin", audience === "elder" ? "intermediate" : "beginner"),
+  );
   const [passageId, setPassageId] = useState<string | null>(null);
   const [showPy, setShowPy] = useState(true);
 
-  const list = passagesFor(mode, difficulty);
+  useEffect(() => {
+    const next = resolveDifficulty(audience, mode, difficulty);
+    setDifficulty(next);
+    setShowPy(next !== "advanced");
+    setPassageId(null);
+    // 只在换人时重算。难度和文种的切换走下面的选择函数。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [audience]);
+
+  const level = resolveDifficulty(audience, mode, difficulty);
+  const list = passagesForAudience(audience, mode, difficulty);
   const passage = list.find((item) => item.id === passageId) ?? list[0];
 
   function chooseMode(next: Mode) {
     setMode(next);
+    setDifficulty((current) => resolveDifficulty(audience, next, current));
     setPassageId(null);
     setShowPy(true);
   }
 
   function chooseDifficulty(next: Difficulty) {
-    setDifficulty(next);
+    const resolved = resolveDifficulty(audience, mode, next);
+    if (resolved !== next) return;
+    setDifficulty(resolved);
     setPassageId(null);
-    setShowPy(next !== "advanced");
+    setShowPy(resolved !== "advanced");
   }
 
   function choosePassage(id: string) {
@@ -79,8 +94,9 @@ export function Practice() {
               key={item.id}
               type="button"
               role="tab"
-              aria-selected={item.id === difficulty}
-              className={item.id === difficulty ? "seg-btn on" : "seg-btn"}
+              aria-selected={item.id === level}
+              className={item.id === level ? "seg-btn on" : "seg-btn"}
+              disabled={resolveDifficulty(audience, mode, item.id) !== item.id}
               onClick={() => chooseDifficulty(item.id)}
             >
               {item.label}
@@ -106,9 +122,10 @@ export function Practice() {
       </label>
 
       <Session
-        key={`${mode}:${passage.id}`}
+        key={`${audience}:${mode}:${passage.id}`}
         passage={passage}
         mode={mode}
+        audience={audience}
         showPy={showPy}
         onTogglePy={() => setShowPy((value) => !value)}
         onNext={nextPassage}
@@ -120,12 +137,14 @@ export function Practice() {
 function Session({
   passage,
   mode,
+  audience,
   showPy,
   onTogglePy,
   onNext,
 }: {
   passage: PracticePassage;
   mode: Mode;
+  audience: Audience;
   showPy: boolean;
   onTogglePy: () => void;
   onNext: () => void;
@@ -159,10 +178,10 @@ function Session({
   }, []);
 
   useEffect(() => {
-    if (!startedAt || finishedAt) return;
+    if (audience === "child" || !startedAt || finishedAt) return;
     const id = window.setInterval(() => setNow(Date.now()), 200);
     return () => window.clearInterval(id);
-  }, [startedAt, finishedAt]);
+  }, [audience, startedAt, finishedAt]);
 
   useEffect(() => {
     if (!badTick) return;
@@ -407,18 +426,22 @@ function Session({
           </p>
         </div>
 
-        <dl className="stats">
-          <div>
-            <dt>时间</dt>
-            <dd>{formatClock(elapsed)}</dd>
-          </div>
-          <div>
-            <dt>速度</dt>
-            <dd>
-              {speed}
-              <small>{speedUnit(mode)}</small>
-            </dd>
-          </div>
+        <dl className={audience === "child" ? "stats stats-focus" : "stats"}>
+          {audience === "child" ? null : (
+            <>
+              <div>
+                <dt>时间</dt>
+                <dd>{formatClock(elapsed, audience === "elder")}</dd>
+              </div>
+              <div>
+                <dt>速度</dt>
+                <dd>
+                  {speed}
+                  <small>{speedUnit(mode)}</small>
+                </dd>
+              </div>
+            </>
+          )}
           <div>
             <dt>准确率</dt>
             <dd>
@@ -428,9 +451,12 @@ function Session({
           </div>
           <div>
             <dt>错误</dt>
-            <dd className={errors ? "err" : ""}>{errors}</dd>
+            <dd className={errors && audience !== "elder" ? "err" : ""}>{errors}</dd>
           </div>
         </dl>
+        {audience === "elder" ? (
+          <p className="pace-note">大约 {easyMinutes(countChars(passage), mode)} 分钟，不限时</p>
+        ) : null}
 
         <div className="actions">
           <button type="button" className="btn" onClick={restart}>

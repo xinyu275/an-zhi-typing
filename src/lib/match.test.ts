@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { dictByChar, dictionary, zhPassages } from "../data/content";
 import { consumeInput, type Token } from "./match";
+import { easyMinutes, isTiny, passagesForAudience, resolveDifficulty } from "./audience";
 import { formatClock, passagesFor, speedOf, toTokens } from "./passage";
 
 function zh(chars: { display: string; code: string }[]): Token[] {
@@ -184,7 +185,36 @@ assert.equal(toTokens(advanced, "wubi")[0].code, dictByChar["人"].full);
 
 assert.equal(formatClock(400), "0:00.4");
 assert.equal(formatClock(12500), "0:12.5");
+assert.equal(formatClock(12500, true), "0:12");
 assert.equal(formatClock(65000), "1:05");
+assert.equal(resolveDifficulty("child", "english", "advanced"), "beginner");
+assert.equal(resolveDifficulty("adult", "wubi", "advanced"), "advanced");
+assert.equal(resolveDifficulty("elder", "pinyin", "beginner"), "intermediate");
+assert.equal(resolveDifficulty("elder", "english", "advanced"), "advanced");
+for (const mode of ["english", "wubi", "pinyin"] as const) {
+  for (const passage of passagesFor(mode, "beginner")) assert.equal(isTiny(passage), true, passage.title);
+  for (const difficulty of ["intermediate", "advanced"] as const) {
+    for (const passage of passagesFor(mode, difficulty)) assert.equal(isTiny(passage), false, passage.title);
+  }
+  assert.deepEqual(
+    passagesForAudience("child", mode, "advanced").map((item) => item.id),
+    passagesFor(mode, "beginner").map((item) => item.id),
+  );
+  assert.deepEqual(
+    passagesForAudience("adult", mode, "intermediate").map((item) => item.id),
+    passagesFor(mode, "intermediate").map((item) => item.id),
+  );
+  assert.deepEqual(
+    passagesForAudience("elder", mode, "beginner").map((item) => item.id),
+    passagesFor(mode, "intermediate").map((item) => item.id),
+  );
+  assert.deepEqual(
+    passagesForAudience("elder", mode, "advanced").map((item) => item.id),
+    passagesFor(mode, "advanced").map((item) => item.id),
+  );
+}
+assert.equal(easyMinutes(150, "pinyin"), 10);
+assert.equal(easyMinutes(500, "english"), 10);
 assert.equal(speedOf(25, 60000, "english"), 5);
 assert.equal(speedOf(10, 60000, "pinyin"), 10);
 assert.equal(speedOf(5, 100, "wubi"), 0);

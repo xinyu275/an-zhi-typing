@@ -85,11 +85,11 @@ export function speedOf(units: number, elapsedMs: number, mode: Mode): number {
   return Math.round(units / minutes);
 }
 
-export function formatClock(ms: number): string {
+export function formatClock(ms: number, calm = false): string {
   const total = Math.max(0, ms);
   const minutes = Math.floor(total / 60000);
   const seconds = Math.floor((total % 60000) / 1000);
-  if (minutes === 0) {
+  if (!calm && minutes === 0) {
     const tenths = Math.floor((total % 1000) / 100);
     return `0:${seconds.toString().padStart(2, "0")}.${tenths}`;
   }
